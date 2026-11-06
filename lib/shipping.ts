@@ -113,33 +113,16 @@ export const parcelsFor = (items: Item[]) => {
 
 export const addressOk = (a?: Partial<Address>) => !!(a && a.street_address && a.local_area && a.city && a.zone && a.code);
 
-// Delivery options for a cart. Live Bob Go prices when connected, otherwise the fixed list.
-export async function quote(address: Partial<Address> | undefined, items: Item[]) {
-  const s = await liveSettings();
-  if (!s) { const parcel = cartParcel(items); const options = FIXED.filter((o) => o.key == "market" || o.key == "courier-quote" || (o.key == "paxi-standard" && parcel.weight_kg <= 5) || (o.key == "paxi-large" && parcel.weight_kg > 5 && parcel.weight_kg <= 10)); return { live: false, options, parcel }; }
-  if (!addressOk(address) || !items.length) return { live: true, options: [] };
-  const total = items.reduce((a, i) => a + i.price, 0);
-  const res = await bobgo("/rates-at-checkout", {
-    collection_address: collectionAddress(s),
-    delivery_address: { type: "residential", country: "ZA", ...address },
-    items: items.map((i) => { const d = dims(i.parcel); return { description: i.name, sku: i.id, price: i.price, quantity: 1, length_cm: d.l, width_cm: d.w, height_cm: d.h, weight_kg: d.kg }; }),
-    order_total_price: total,
-    declared_value: total,
-  });
-  const options = (res.rates || [])
-    .sort((a: any, b: any) => (a.service_level_priority ?? 0) - (b.service_level_priority ?? 0))
-    .map((r: any) => ({
-      key: `${r.id}:${r.type}:${r.pickup_point_location_id || ""}:${r.service_level_code || ""}`,
-      name: r.service_name,
-      description: [r.description, r.max_delivery_date && "Arrives by " + r.max_delivery_date].filter(Boolean).join(" · "),
-      price: Number(r.total_price),
-      needsAddress: true,
-      type: r.type,
-      provider_slug: r.provider_slug,
-      service_level_code: r.service_level_code,
-      pickup_point_location_id: r.pickup_point_location_id,
-    }));
-  return { live: true, options, parcel: cartParcel(items) };
+// Manual checkout rates only. Bob Go is intentionally bypassed until the shop chooses to enable a paid production API plan.
+export async function quote(_address: Partial<Address> | undefined, items: Item[]) {
+  const parcel = cartParcel(items);
+  const options = FIXED.filter((o) =>
+    o.key == "market" ||
+    o.key == "courier-quote" ||
+    (o.key == "paxi-standard" && parcel.weight_kg <= 5) ||
+    (o.key == "paxi-large" && parcel.weight_kg > 5 && parcel.weight_kg <= 10)
+  );
+  return { live: false, options, parcel };
 }
 
 const split = (n: string) => { const [first, ...rest] = n.trim().split(/\s+/); return { first, last: rest.join(" ") || first }; };
