@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#fff5f5"/>
+  <rect x="22" y="22" width="468" height="468" fill="none" stroke="#96183d" stroke-width="8"/>
+  <path d="M256 116c-28-46-105-43-121 17-17 64 55 119 121 177 66-58 138-113 121-177-16-60-93-63-121-17Z" fill="#ce96a2" stroke="#96183d" stroke-width="9"/>
+  <text x="256" y="365" text-anchor="middle" fill="#96183d" font-family="Georgia,serif" font-size="78" font-style="italic">W&amp;W</text>
+  <path d="M104 410h304" stroke="#96183d" stroke-width="5"/>
+</svg>
