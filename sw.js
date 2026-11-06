@@ -1,5 +1,5 @@
 const CACHE = "ww-admin-shell-v1";
-const SHELL = ["/admin.html", "/offline.html", "/manifest.webmanifest", "/admin-icon.svg"];
+const SHELL = ["/offline.html", "/manifest.webmanifest", "/admin-icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -12,7 +12,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys.filter(key => key.startsWith("ww-admin-") && key !== CACHE).map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });
@@ -31,15 +31,10 @@ self.addEventListener("fetch", event => {
     event.respondWith(
       fetch(request)
         .then(response => {
-          if (response.ok && (url.pathname === "/admin.html" || url.pathname === "/")) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache => cache.put("/admin.html", copy));
-          }
           return response;
         })
         .catch(async () => {
-          const cached = await caches.match("/admin.html");
-          return cached || caches.match("/offline.html");
+          return caches.match("/offline.html");
         })
     );
     return;
