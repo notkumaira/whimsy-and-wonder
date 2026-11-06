@@ -81,12 +81,12 @@ function olist(){
  const counts={"awaiting-payment":0,paid:0,shipped:0,cancelled:0};
  O.forEach(o=>{if(counts[o.status]!=null)counts[o.status]++});
  const filtered=O.filter(orderMatches);
- const money=O.reduce((s,o)=>s+Number(o.total||0),0);
+ const money=O.filter(o=>o.status==="paid"||o.status==="shipped").reduce((s,o)=>s+Number(o.total||0),0);
  const header=`<div class="order-stats">
  <div class="order-stat"><b>${O.length}</b><small>Total orders</small></div>
  <div class="order-stat"><b>${counts["awaiting-payment"]}</b><small>Awaiting payment</small></div>
  <div class="order-stat"><b>${counts.paid}</b><small>Paid · to fulfil</small></div>
- <div class="order-stat"><b>${Rd(money)}</b><small>Order value</small></div>
+ <div class="order-stat"><b>${Rd(money)}</b><small>Money received</small></div>
  </div>
  <div class="order-tools"><input id="order-search" type="search" placeholder="Search order, customer, email, phone or item…" value="${esc(orderQuery)}" oninput="orderQuery=this.value;orderResults()">
  <select id="order-filter" aria-label="Filter orders" onchange="orderStatus=this.value;orderResults()">
