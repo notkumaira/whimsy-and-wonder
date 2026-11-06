@@ -1,0 +1,45 @@
+{
+ "products": [
+  {
+   "n": "Vintage Floral Teacup Set",
+   "c": "Thrift",
+   "p": 180
+  },
+  {
+   "n": "Crochet Daisy Tote",
+   "c": "Crafts",
+   "p": 320
+  },
+  {
+   "n": "Beaded Bracelet Trio",
+   "c": "Crafts",
+   "p": 150
+  },
+  {
+   "n": "Retro Denim Jacket",
+   "c": "Thrift",
+   "p": 350
+  },
+  {
+   "n": "Moonlit Tarot Deck",
+   "c": "Esoteric",
+   "p": 350
+  },
+  {
+   "n": "Sandalwood Incense Sticks",
+   "c": "Esoteric",
+   "p": 65
+  },
+  {
+   "n": "Brass Incense Holder",
+   "c": "Esoteric",
+   "p": 140
+  },
+  {
+   "n": "Rose Quartz Necklace",
+   "c": "Esoteric",
+   "p": 180
+  }
+ ],
+ "reviews": []
+}
