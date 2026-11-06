@@ -1,0 +1,20 @@
+{
+  "id": "/admin.html",
+  "name": "Whimsy & Wonder Admin",
+  "short_name": "W&W Admin",
+  "description": "Private store management for Whimsy & Wonder.",
+  "start_url": "/admin.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fff5f5",
+  "theme_color": "#ce96a2",
+  "icons": [
+    {
+      "src": "/admin-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
