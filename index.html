@@ -38,6 +38,28 @@ label.k1{display:flex;align-items:center;gap:10px;font:400 clamp(18px,1.8vw,24px
 .row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #c8184744}.ship{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--wine);padding:10px;cursor:pointer;font:400 18px var(--serif);text-transform:none;background:#fff}.ship input{width:auto;margin-top:5px;padding:0;accent-color:var(--crimson)}.ship small{display:block;opacity:.75}
 .x{background:none;border:0;color:inherit;font-size:28px;cursor:pointer}#dr input:not([type=radio]),#dr textarea{font-size:18px;padding:12px}#dr .sub{font-size:44px}
 @media(max-width:600px){html,body{overflow-x:clip}header{padding:env(safe-area-inset-top,0px) 14px 4px;gap:0 12px;min-height:0}header{flex-wrap:nowrap}nav{flex-wrap:nowrap;gap:0 10px}nav a{font-size:clamp(17px,5.8vw,22px);line-height:1.5;white-space:nowrap}.bk{font-size:0;flex:none;padding:4px 0}.bk img{height:34px}.hero{position:relative;min-height:max(520px,calc(100svh - 56px));justify-content:center;align-items:center;text-align:center;padding:28px 18px 136px}.hero .t{font-size:24vw}.hr1,.hr2{flex-direction:column;justify-content:center;align-items:center;gap:0}.hr1 .t:last-child{padding:0;font-size:16vw;margin:.5vw 0 1.5vw}.hr2{margin-top:0}.shopnow{font-size:36px;margin:0}.hero .shopnow{position:absolute;left:50%;bottom:56px;transform:translateX(-50%)}.sec{padding-top:24px;padding-bottom:48px}.hd{margin-bottom:22px}.grid{gap:26px 14px}.pr{flex-wrap:wrap;gap:0 8px}.add{white-space:nowrap}.big{font-size:52px;margin-bottom:14px}.panel{padding:20px 16px}.sv,.rc{padding:20px}}
+
+/* Commission and custom request forms: spacious desktop layout, compact mobile layout. */
+@media(min-width:850px){
+  .panel:has(>form.cf){max-width:1100px;padding:clamp(32px,4vw,58px)}
+  form.cf{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3vw,42px);row-gap:clamp(18px,2vw,28px);align-items:start}
+  form.cf>label:nth-of-type(5),
+  form.cf>label:nth-of-type(8),
+  form.cf>.dyn,
+  form.cf>.insp,
+  form.cf>.pv,
+  form.cf>.sub,
+  form.cf>.msg{grid-column:1/-1}
+  form.cf>.dyn{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3vw,42px);row-gap:clamp(16px,2vw,26px)}
+  form.cf>.dyn label{min-width:0}
+  form.cf textarea{min-height:150px}
+  form.cf .insp{align-items:center}
+  form.cf>.pv{min-height:0}
+}
+@media(min-width:850px) and (max-width:1050px){
+  form.cf label{font-size:clamp(17px,2vw,23px)}
+  form.cf input,form.cf select,form.cf textarea{font-size:20px;padding:14px}
+}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="rough" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter></svg>
 <!-- Netlify Forms detection (leave these in place) -->
