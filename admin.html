@@ -10,7 +10,26 @@ input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);wid
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pills{display:flex;gap:8px}.pills label{flex:1}.pills input{display:none}.pills span{display:block;text-align:center;padding:10px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer}.pills input:checked+span{background:var(--red);color:#fff;border-color:var(--red)}
 #ph{display:flex;gap:8px;flex-wrap:wrap}.pt{position:relative;width:84px;height:84px}.pt img{width:100%;height:100%;object-fit:cover;border-radius:8px;cursor:pointer}.pt button{position:absolute;top:-6px;right:-6px;border:0;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer}.pt em{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px}
 .addp{width:84px;height:84px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--red);font-size:13px;text-align:center}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:4;font-size:14px}[hidden]{display:none!important}</style><link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=EB+Garamond:ital,wght@0,400;1,400&family=Dai+Banna+SIL&display=swap" rel="stylesheet">
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:4;font-size:14px}[hidden]{display:none!important}
+/* Order dashboard */
+.order-tools{display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:10px;margin:14px 0}
+.order-tools input,.order-tools select,.order-card input,.order-card select,.order-card textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.order-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.order-stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.order-stat b{display:block;font-size:22px;line-height:1.2}.order-stat small{color:#705d59}
+.order-card{max-width:none;margin:0 0 12px;padding:0;overflow:hidden;gap:0}
+.order-card summary{list-style:none;cursor:pointer;padding:15px 17px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.order-card summary::-webkit-details-marker{display:none}
+.order-card summary:after{content:"＋";grid-column:2;grid-row:1;color:var(--red);font-size:20px}
+.order-card[open] summary:after{content:"−"}
+.order-main{min-width:0}.order-main strong{display:block;font-size:17px}.order-main small{display:block;color:#705d59;overflow-wrap:anywhere}
+.order-amount{text-align:right;font-weight:700;font-size:18px}
+.order-badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.order-pill{display:inline-flex;padding:3px 8px;border-radius:99px;background:#f2e7e2;font-size:12px;font-weight:650}
+.order-pill.paid{background:#e5f2e7;color:#245b32}.order-pill.shipped{background:#e5edf8;color:#254d79}.order-pill.cancelled{background:#f8e5e5;color:#8b2631}.order-pill.awaiting-payment{background:#fff1d8;color:#76500d}
+.order-body{border-top:1px solid var(--line);padding:16px;display:grid;gap:13px}.order-section{display:grid;gap:5px}.order-section h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#806d66;margin:0}.order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.order-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.b.danger{background:#fff;color:#9d1d2f;border-color:#d9aeb3}.order-empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:#705d59}
+@media(max-width:600px){.order-tools{grid-template-columns:1fr}.order-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.order-grid{grid-template-columns:1fr}.order-card summary{padding:13px}.order-body{padding:13px}}
+</style><link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=EB+Garamond:ital,wght@0,400;1,400&family=Dai+Banna+SIL&display=swap" rel="stylesheet">
 <style>/* Storefront look: same palette and fonts as the main site */
 :root{--ink:#c81847;--red:#96183d;--bg:#fff5f5;--line:#e2b5b6;--wine:#ce96a2;--script:'Fleur De Leah','Snell Roundhand',cursive;--serif:'EB Garamond',Georgia,serif;--label:'Dai Banna SIL','EB Garamond',serif}
 body{font:400 18px/1.5 var(--serif)}header{color:#fff;padding:10px clamp(14px,3vw,43px)}h1,.sheet h2,#lt{font:400 clamp(30px,4vw,44px)/1.2 var(--script)!important}
@@ -27,7 +46,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-off
 <div class="bar" id="bar" hidden><span id="live"></span><span>Saved changes go live on the site instantly</span></div>
 <script>
 const $=i=>document.getElementById(i),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let O=[],ID,M="login",invite=null,D={products:[],reviews:[]},T="products",ed={i:-1,imgs:[]},filt="All";const CATS=["Crafts","Thrift","Esoteric"];
+let O=[],ID,M="login",invite=null,D={products:[],reviews:[]},T="products",ed={i:-1,imgs:[]},filt="All",orderStatus="all",orderQuery="";const CATS=["Crafts","Thrift","Esoteric"];
 const shrink=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*s;c.height=i.height*s;c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(b=>r({b,u:URL.createObjectURL(b)}),"image/jpeg",.82)};i.src=URL.createObjectURL(f)});
 async function api(path,opt={}){const r=await fetch("/api/admin/"+path,{credentials:"same-origin",...opt});if(r.status==401){gate();throw new Error("Please sign in again.")}if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||"Something went wrong.");return r.status==204?null:r.json()}
 const json=(method,body)=>({method,headers:{"content-type":"application/json"},body:JSON.stringify(body)});
@@ -53,15 +72,58 @@ function tab(t){T=t;filt="All";["products","reviews","orders","shipping"].forEac
 if(t=="orders")return orders();if(t=="shipping")return ship();list()}
 const OS={"awaiting-payment":"Awaiting payment",paid:"Paid",shipped:"Shipped",cancelled:"Cancelled"},Rd=n=>"R"+Number(n||0).toFixed(2);
 async function orders(){$("ls").innerHTML="<p>Loading orders…</p>";try{O=await api("orders");olist()}catch(x){$("ls").innerHTML=`<p>${esc(x.message)}</p>`}}
-function olist(){$("ls").innerHTML=O.length?`<div class="note">Check each order’s payment in Yoco (the order number is the payment reference), mark it paid, then book the courier.</div>`+O.map((o,i)=>{const sh=o.shipping||{},x=o.shipment,a=o.address||{},bad=x&&["failed-indefinitely","no-rates"].includes(x.submission_status);
-return `<div class="card" style="max-width:none;margin:0 0 10px;gap:6px"><div class="tool" style="margin:0;justify-content:space-between"><b>${esc(o.ref)} · ${Rd(o.total)}</b><select style="width:auto" onchange="ost(${i},this.value)">${Object.entries(OS).map(([k,v])=>`<option value="${k}" ${o.status==k?"selected":""}>${v}</option>`).join("")}</select></div>
-<small>${new Date(o.createdAt).toLocaleString()} · ${esc(o.name)} · <a href="mailto:${esc(o.email)}">${esc(o.email)}</a> · ${esc(o.phone)}</small>
-<div>${o.items.map(t=>esc(t.name)+" ("+Rd(t.price)+")"+(t.measurement?" · <b>arm "+esc(t.measurement)+"</b>":"")).join(", ")}</div>
-<div><b>${esc(sh.name)}</b> · ${Rd(sh.price)}<br><small>${sh.needsAddress?esc([a.street_address,a.local_area,a.city,a.zone,a.code].filter(Boolean).join(", ")):sh.type=="market"?"Free market collection · arrange date and time with customer": "Customer’s requested collection point: "+esc(o.note||"Not specified")}</small></div>
-${sh.parcel?`<div class="note" style="margin:0">Estimated combined parcel: ${sh.parcel.length_cm} × ${sh.parcel.width_cm} × ${sh.parcel.height_cm} cm · ${sh.parcel.weight_kg} kg (${sh.parcel.item_count} item(s)). Final packed size may differ.</div>`:""}
-${x?`<div class="note" style="margin:0">${esc(x.provider||"Courier")}${x.tracking_reference?" · tracking <b>"+esc(x.tracking_reference)+"</b>":""}${x.status?" · "+esc(x.status):""}${x.cost!=null?" · Shipping cost "+Rd(x.cost):""}${x.dispatched_at?" · dispatched "+esc(x.dispatched_at):""}${x.notes?"<br>"+esc(x.notes):""}${x.failed_reason?"<br>"+esc(x.failed_reason):""}</div>`:""}
-${sh.type!="market"?`<div class="card" style="max-width:none;margin:6px 0;padding:12px;gap:8px"><b>Manual fulfilment</b><div class="two"><label>Courier / method<input id="fp${i}" value="${esc(x?.provider||"")}" placeholder="PAXI, Pudo, PostNet…"></label><label>Actual shipping cost (R)<input id="fc${i}" type="number" min="0" step="0.01" value="${x?.cost??""}"></label></div><div class="two"><label>Tracking number<input id="ft${i}" value="${esc(x?.tracking_reference||"")}"></label><label>Dispatch date<input id="fd${i}" type="date" value="${esc(x?.dispatched_at||"")}"></label></div><label>Fulfilment status<input id="fs${i}" value="${esc(x?.status||"Awaiting dispatch")}" placeholder="Awaiting dispatch / Ready for collection / Shipped"></label><label>Notes<textarea id="fn${i}" rows="2">${esc(x?.notes||"")}</textarea></label><button class="b" onclick="saveFulfil(${i},this)">Save shipping details</button></div>`:`<div class="card" style="max-width:none;margin:6px 0;padding:12px"><b>Market collection</b><label>Agreed market / date / time<input id="fm${i}" value="${esc(x?.notes||"")}" placeholder="e.g. Saturday market, 10:00"></label><button class="b" onclick="saveMarket(${i},this)">Save collection arrangement</button></div>`}
-<div class="act"></div></div>`}).join(""):"<p>No orders yet. They appear here when a customer checks out.</p>"}
+function orderMatches(o){
+ const q=orderQuery.trim().toLowerCase();
+ const hay=[o.ref,o.name,o.email,o.phone,...(o.items||[]).map(x=>x.name)].join(" ").toLowerCase();
+ return (!q||hay.includes(q))&&(orderStatus=="all"||o.status==orderStatus);
+}
+function olist(){
+ const counts={"awaiting-payment":0,paid:0,shipped:0,cancelled:0};
+ O.forEach(o=>{if(counts[o.status]!=null)counts[o.status]++});
+ const filtered=O.filter(orderMatches);
+ const money=O.reduce((s,o)=>s+Number(o.total||0),0);
+ const header=`<div class="order-stats">
+ <div class="order-stat"><b>${O.length}</b><small>Total orders</small></div>
+ <div class="order-stat"><b>${counts["awaiting-payment"]}</b><small>Awaiting payment</small></div>
+ <div class="order-stat"><b>${counts.paid}</b><small>Paid · to fulfil</small></div>
+ <div class="order-stat"><b>${Rd(money)}</b><small>Order value</small></div>
+ </div>
+ <div class="order-tools"><input id="order-search" type="search" placeholder="Search order, customer, email, phone or item…" value="${esc(orderQuery)}" oninput="orderQuery=this.value;orderResults()">
+ <select id="order-filter" aria-label="Filter orders" onchange="orderStatus=this.value;orderResults()">
+ ${[["all","All statuses"],["awaiting-payment","Awaiting payment"],["paid","Paid"],["shipped","Shipped"],["cancelled","Cancelled"]].map(([v,l])=>`<option value="${v}" ${orderStatus==v?"selected":""}>${l}</option>`).join("")}
+ </select></div>
+ <div id="order-results-count" class="note">${filtered.length} of ${O.length} orders</div>
+ <div id="order-results">${orderCards(filtered)}</div>`;
+ $("ls").innerHTML=header;
+}
+function orderResults(){
+ const r=$("order-results"),n=$("order-results-count"),items=O.filter(orderMatches);
+ if(n)n.textContent=items.length+" of "+O.length+" orders";
+ if(r)r.innerHTML=orderCards(items);
+}
+function orderCards(items){
+ if(!items.length)return `<div class="order-empty">${O.length?"No orders match those filters. Try another search or status.":"No orders yet. New customer orders will appear here."}</div>`;
+ return items.map((o)=>{const i=O.findIndex(x=>x.id==o.id),sh=o.shipping||{},x=o.shipment||{},a=o.address||{},st=o.status||"awaiting-payment";
+ const itemText=(o.items||[]).map(t=>esc(t.name)+" × "+Number(t.quantity||1)+(t.measurement?" · arm "+esc(t.measurement):"")+" ("+Rd(t.price)+")").join("<br>");
+ const addr=sh.needsAddress?[a.street_address,a.local_area,a.city,a.zone,a.code].filter(Boolean).join(", "):sh.type=="market"?"Free collection at an upcoming market": "Preferred collection point: "+(o.note||"Not specified");
+ return `<details class="card order-card">
+ <summary><div class="order-main"><strong>${esc(o.ref)} · ${esc(o.name)}</strong><small>${new Date(o.createdAt).toLocaleString()} · ${esc(o.email)}</small><div class="order-badges"><span class="order-pill ${esc(st)}">${OS[st]||esc(st)}</span><span class="order-pill">${(o.items||[]).length} item(s)</span>${sh.type=="market"?'<span class="order-pill">Market collection</span>':""}</div></div><div class="order-amount">${Rd(o.total)}</div></summary>
+ <div class="order-body">
+ <div class="order-grid">
+ <div class="order-section"><h3>Customer</h3><b>${esc(o.name)}</b><a href="mailto:${esc(o.email)}">${esc(o.email)}</a><a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>
+ <div class="order-section"><h3>Order status</h3><select aria-label="Order status" onchange="ostById('${o.id}',this.value)">${Object.entries(OS).map(([k,v])=>`<option value="${k}" ${st==k?"selected":""}>${v}</option>`).join("")}</select><small>Created ${new Date(o.createdAt).toLocaleString()}</small></div>
+ </div>
+ <div class="order-section"><h3>Items</h3><div>${itemText||"No item details saved"}</div><small>Subtotal ${Rd(o.subtotal)} · Delivery ${Rd(sh.price)} · Total <b>${Rd(o.total)}</b></small></div>
+ <div class="order-section"><h3>Delivery / collection</h3><b>${esc(sh.name||"Delivery method not recorded")} · ${Rd(sh.price)}</b><span>${esc(addr)}</span></div>
+ ${sh.parcel?`<div class="note" style="margin:0">Estimated combined parcel: ${sh.parcel.length_cm} × ${sh.parcel.width_cm} × ${sh.parcel.height_cm} cm · ${sh.parcel.weight_kg} kg (${sh.parcel.item_count} item(s)). Final packed size may differ.</div>`:""}
+ ${x.provider||x.tracking_reference||x.notes?`<div class="order-section"><h3>Saved fulfilment</h3><span>${esc(x.provider||"")}${x.tracking_reference?" · tracking "+esc(x.tracking_reference):""}${x.status?" · "+esc(x.status):""}${x.cost!=null?" · cost "+Rd(x.cost):""}${x.dispatched_at?" · dispatched "+esc(x.dispatched_at):""}</span>${x.notes?`<small>${esc(x.notes)}</small>`:""}</div>`:""}
+ ${sh.type!="market"?`<div class="order-section"><h3>Shipping details</h3><div class="order-grid"><label>Courier / method<input id="fp${i}" value="${esc(x.provider||"")}" placeholder="PAXI, Pudo, PostNet…"></label><label>Actual shipping cost (R)<input id="fc${i}" type="number" min="0" step="0.01" value="${x.cost??""}"></label><label>Tracking number<input id="ft${i}" value="${esc(x.tracking_reference||"")}"></label><label>Dispatch date<input id="fd${i}" type="date" value="${esc(x.dispatched_at||"")}"></label></div><label>Fulfilment status<input id="fs${i}" value="${esc(x.status||"Awaiting dispatch")}" placeholder="Awaiting dispatch / Ready for collection / Shipped"></label><label>Notes<textarea id="fn${i}" rows="2">${esc(x.notes||"")}</textarea></label><div class="order-actions"><button class="b" onclick="saveFulfil(${i},this)">Save shipping details</button></div></div>`:`<div class="order-section"><h3>Market collection arrangement</h3><label>Agreed market / date / time<input id="fm${i}" value="${esc(x.notes||"")}" placeholder="e.g. Saturday market, 10:00"></label><div class="order-actions"><button class="b" onclick="saveMarket(${i},this)">Save collection arrangement</button></div></div>`}
+ <div class="order-actions"><button class="b o danger" onclick="deleteOrder('${o.id}','${esc(o.ref)}',this)">Delete order</button></div>
+ </div></details>`;
+ }).join("");
+}
+async function ostById(id,st){const i=O.findIndex(o=>o.id==id);if(i>=0)await ost(i,st)}
+
 async function obusy(b,p){const t=b.textContent;b.disabled=true;b.textContent="Working…";try{return await p}catch(x){alert(x.message)}finally{b.disabled=false;b.textContent=t}}
 async function ost(i,st){try{O[i]=await api("orders/"+O[i].id,json("PUT",{status:st}));olist()}catch(x){alert(x.message);olist()}}
 async function saveFulfil(i,b){const o=O[i];const payload={provider:$("fp"+i).value,cost:$("fc"+i).value,tracking_reference:$("ft"+i).value,dispatched_at:$("fd"+i).value,status:$("fs"+i).value,notes:$("fn"+i).value};const r=await obusy(b,api("orders/"+o.id+"?do=fulfil",json("POST",payload)));if(r){O[i]=r;olist()}}
