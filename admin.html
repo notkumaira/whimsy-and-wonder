@@ -37,7 +37,7 @@ body{font:400 18px/1.5 var(--serif)}header{color:#fff;padding:10px clamp(14px,3v
 .card,.it,.sheet form,input,select,textarea,.pills span,.pt img,.it .th img,.it .th i,.addp{border-radius:0!important}.card,.it{border:2px solid var(--red)}input,select,textarea{border:2px solid var(--red);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:2px}label{font:400 14px var(--label);text-transform:uppercase;letter-spacing:.05em}
 .note{border-left-color:var(--red)}.bar{border-top:2px solid var(--red)}.sheet{background:#2a081280}</style></head><body>
-<header><h1>Whimsy &amp; Wonder · Admin</h1><div class="act"><button class="b o" id="install" onclick="installAdminApp()" hidden>Install app</button><button class="b o" id="so" onclick="signOut()" hidden>Sign out</button></div></header>
+<header><h1>Whimsy &amp; Wonder · Admin</h1><div class="act"><button class="b o" id="install" onclick="installAdminApp()">Install app</button><button class="b o" id="so" onclick="signOut()" hidden>Sign out</button></div></header>
 <main id="setup" hidden><div class="note" id="sm"></div></main>
 <form class="card" id="login" hidden><h2 style="margin:0;font:22px Georgia,serif" id="lt">Sign in</h2><p id="lx" style="margin:0;font-size:14px" hidden></p><label id="lel">Email<input type="email" id="le" required autocomplete="username"></label><label>Password<input type="password" id="lp" required minlength="8" autocomplete="current-password"></label><button class="b" id="lb">Sign in</button><div id="lm" style="color:#8f1830"></div><small id="ll"><a href="#" onclick="return mode('signup')">First time? Create your account</a> · <a href="#" onclick="return mode('forgot')">Forgot password?</a></small><small id="lbk" hidden><a href="#" onclick="return mode('login')">Back to sign in</a></small></form>
 <main id="app" hidden><div class="note" id="offlineNotice" hidden>You’re offline. You can view this page, but orders, products and saving changes need an internet connection.</div><div class="tabs"><button class="b on" id="tp" onclick="tab('products')">Items</button><button class="b" id="tr" onclick="tab('reviews')">Reviews</button><button class="b" id="to" onclick="tab('orders')">Orders</button><button class="b" id="ts" onclick="tab('shipping')">Shipping</button></div>
@@ -181,7 +181,13 @@ window.addEventListener("appinstalled",()=>{
   $("install").hidden=true;
 });
 async function installAdminApp(){
-  if(!deferredInstallPrompt)return;
+  if(!deferredInstallPrompt){
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    alert(ios
+      ? "To install Whimsy & Wonder Admin on your iPhone or iPad: open this page in Safari, tap Share, then choose Add to Home Screen."
+      : "To install Whimsy & Wonder Admin, open your browser menu and choose Install app or Install this site as an app. The option appears in supported browsers when the site is eligible.");
+    return;
+  }
   deferredInstallPrompt.prompt();
   await deferredInstallPrompt.userChoice;
   deferredInstallPrompt=null;
@@ -199,6 +205,7 @@ if("serviceWorker" in navigator){
       .catch(error=>console.warn("Admin app offline support could not be registered:",error));
   });
 }
+if(window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)$("install").hidden=true;
 updateConnectionNotice();
 init();
 </script></body></html>
