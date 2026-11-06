@@ -60,6 +60,20 @@ export default async (req: Request) => {
         const [row] = await db.update(orders).set({ status }).where(eq(orders.id, id)).returning();
         return Response.json(row);
       }
+      if (action == "fulfil" && req.method == "POST") {
+        const b = await req.json();
+        const shipment = {
+          manual: true,
+          provider: String(b.provider || "").trim().slice(0, 100),
+          cost: b.cost === "" || b.cost == null ? null : Math.max(0, Number(b.cost) || 0),
+          tracking_reference: String(b.tracking_reference || "").trim().slice(0, 150),
+          status: String(b.status || "Awaiting dispatch").trim().slice(0, 80),
+          dispatched_at: String(b.dispatched_at || "").slice(0, 30),
+          notes: String(b.notes || "").trim().slice(0, 1000),
+        };
+        const [row] = await db.update(orders).set({ shipment }).where(eq(orders.id, id)).returning();
+        return Response.json(row);
+      }
       if (action == "book" && req.method == "POST") {
         if (o.shipment?.tracking_reference && o.shipment.submission_status != "failed-indefinitely" && o.shipment.submission_status != "no-rates") return Response.json({ error: "This order already has a courier booked." }, { status: 409 });
         const shipment = await bookShipment(o as any);
