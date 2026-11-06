@@ -1,5 +1,5 @@
-const CACHE = "ww-admin-shell-v1";
-const SHELL = ["/offline.html", "/manifest.webmanifest", "/admin-icon.svg"];
+const CACHE = "ww-admin-shell-v2";
+const SHELL = ["/offline.html", "/manifest.webmanifest", "/admin-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
