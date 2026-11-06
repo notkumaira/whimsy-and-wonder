@@ -52,12 +52,30 @@ export default async (req: Request) => {
     if (req.method == "GET" && !id) return Response.json(await db.select().from(orders).orderBy(desc(orders.createdAt)).limit(200));
     const [o] = id ? await db.select().from(orders).where(eq(orders.id, id)) : [];
     if (!o) return Response.json({ error: "Order not found." }, { status: 404 });
+    if (req.method == "DELETE") {
+      await db.delete(orders).where(eq(orders.id, id));
+      return new Response(null, { status: 204 });
+    }
     const action = new URL(req.url).searchParams.get("do");
     try {
       if (req.method == "PUT") {
         const { status } = await req.json();
         if (!["awaiting-payment", "paid", "shipped", "cancelled"].includes(status)) return Response.json({ error: "Unknown status." }, { status: 400 });
         const [row] = await db.update(orders).set({ status }).where(eq(orders.id, id)).returning();
+        return Response.json(row);
+      }
+      if (action == "fulfil" && req.method == "POST") {
+        const b = await req.json();
+        const shipment = {
+          manual: true,
+          provider: String(b.provider || "").trim().slice(0, 100),
+          cost: b.cost === "" || b.cost == null ? null : Math.max(0, Number(b.cost) || 0),
+          tracking_reference: String(b.tracking_reference || "").trim().slice(0, 150),
+          status: String(b.status || "Awaiting dispatch").trim().slice(0, 80),
+          dispatched_at: String(b.dispatched_at || "").slice(0, 30),
+          notes: String(b.notes || "").trim().slice(0, 1000),
+        };
+        const [row] = await db.update(orders).set({ shipment }).where(eq(orders.id, id)).returning();
         return Response.json(row);
       }
       if (action == "book" && req.method == "POST") {

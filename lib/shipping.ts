@@ -3,13 +3,12 @@ import { db } from "../db/index.js";
 import { products, settings } from "../db/schema.js";
 
 // Used when Bob Go isn't connected yet. needsAddress: door delivery, otherwise the customer names a pickup point.
+// Manual shipping options. PAXI prices are shown as published estimates; final acceptance and bag fit are confirmed when Humaira books the parcel.
 export const FIXED = [
-  { key: "pd", name: "pudo locker", description: "Collect from a pudo smart locker · 1 to 4 working days", price: 60, needsAddress: false },
-  { key: "tg", name: "The Courier Guy locker", description: "Collect from a Courier Guy locker · 2 to 4 working days", price: 70, needsAddress: false },
-  { key: "pg", name: "Pargo pickup point", description: "Collect from a Pargo point · 3 to 5 working days", price: 65, needsAddress: false },
-  { key: "px", name: "Paxi (PEP store)", description: "Collect at a PEP store · 7 to 9 working days", price: 60, needsAddress: false },
-  { key: "pn", name: "PostNet to PostNet", description: "Collect at a PostNet store · 2 to 3 working days", price: 109, needsAddress: false },
-  { key: "ax", name: "Aramex door to door", description: "Delivered to your address · 2 to 5 working days", price: 99, needsAddress: true },
+  { key: "market", name: "Free collection at an upcoming market", description: "Choose this if you can collect at one of our upcoming market dates. We’ll contact you to arrange the market and collection time.", price: 0, needsAddress: false, needsNote: false, type: "market" },
+  { key: "paxi-standard", name: "PAXI Standard", description: "Store-to-store · estimated 7–9 business days · up to 5 kg, subject to bag fit", price: 59.95, needsAddress: false, needsNote: true, type: "manual" },
+  { key: "paxi-large", name: "PAXI Large", description: "Store-to-store · estimated 7–9 business days · up to 10 kg, subject to bag fit", price: 109.95, needsAddress: false, needsNote: true, type: "manual" },
+  { key: "courier-quote", name: "Other courier delivery", description: "Enter your full delivery address. We’ll confirm the courier and shipping cost with you before dispatch. Shipping is invoiced separately.", price: 0, needsAddress: true, needsNote: false, type: "quote", needsQuote: true },
 ];
 
 // Packed size and weight of one item, by the parcel size chosen on the admin page.
@@ -94,38 +93,36 @@ export async function cartItems(lines: unknown[]): Promise<Item[]> {
   });
 }
 
-export const parcelsFor = (items: Item[]) =>
-  items.map((i) => { const d = dims(i.parcel); return { description: i.name, submitted_length_cm: d.l, submitted_width_cm: d.w, submitted_height_cm: d.h, submitted_weight_kg: d.kg }; });
+// Estimate one combined parcel by stacking the item's preset parcels. This is a planning estimate;
+// the final packed parcel may differ depending on how fragile or irregular items are arranged.
+export const cartParcel = (items: Item[]) => {
+  const parts = items.map((i) => dims(i.parcel));
+  return {
+    length_cm: parts.length ? Math.max(...parts.map((d) => d.l)) : 0,
+    width_cm: parts.length ? Math.max(...parts.map((d) => d.w)) : 0,
+    height_cm: parts.reduce((sum, d) => sum + d.h, 0),
+    weight_kg: Number(parts.reduce((sum, d) => sum + d.kg, 0).toFixed(2)),
+    item_count: items.length,
+  };
+};
+
+export const parcelsFor = (items: Item[]) => {
+  const p = cartParcel(items);
+  return p.item_count ? [{ description: "Whimsy & Wonder order", submitted_length_cm: p.length_cm, submitted_width_cm: p.width_cm, submitted_height_cm: p.height_cm, submitted_weight_kg: p.weight_kg }] : [];
+};
 
 export const addressOk = (a?: Partial<Address>) => !!(a && a.street_address && a.local_area && a.city && a.zone && a.code);
 
-// Delivery options for a cart. Live Bob Go prices when connected, otherwise the fixed list.
-export async function quote(address: Partial<Address> | undefined, items: Item[]) {
-  const s = await liveSettings();
-  if (!s) return { live: false, options: FIXED };
-  if (!addressOk(address) || !items.length) return { live: true, options: [] };
-  const total = items.reduce((a, i) => a + i.price, 0);
-  const res = await bobgo("/rates-at-checkout", {
-    collection_address: collectionAddress(s),
-    delivery_address: { type: "residential", country: "ZA", ...address },
-    items: items.map((i) => { const d = dims(i.parcel); return { description: i.name, sku: i.id, price: i.price, quantity: 1, length_cm: d.l, width_cm: d.w, height_cm: d.h, weight_kg: d.kg }; }),
-    order_total_price: total,
-    declared_value: total,
-  });
-  const options = (res.rates || [])
-    .sort((a: any, b: any) => (a.service_level_priority ?? 0) - (b.service_level_priority ?? 0))
-    .map((r: any) => ({
-      key: `${r.id}:${r.type}:${r.pickup_point_location_id || ""}:${r.service_level_code || ""}`,
-      name: r.service_name,
-      description: [r.description, r.max_delivery_date && "Arrives by " + r.max_delivery_date].filter(Boolean).join(" · "),
-      price: Number(r.total_price),
-      needsAddress: true,
-      type: r.type,
-      provider_slug: r.provider_slug,
-      service_level_code: r.service_level_code,
-      pickup_point_location_id: r.pickup_point_location_id,
-    }));
-  return { live: true, options };
+// Manual checkout rates only. Bob Go is intentionally bypassed until the shop chooses to enable a paid production API plan.
+export async function quote(_address: Partial<Address> | undefined, items: Item[]) {
+  const parcel = cartParcel(items);
+  const options = FIXED.filter((o) =>
+    o.key == "market" ||
+    o.key == "courier-quote" ||
+    (o.key == "paxi-standard" && parcel.weight_kg <= 5) ||
+    (o.key == "paxi-large" && parcel.weight_kg > 5 && parcel.weight_kg <= 10)
+  );
+  return { live: false, options, parcel };
 }
 
 const split = (n: string) => { const [first, ...rest] = n.trim().split(/\s+/); return { first, last: rest.join(" ") || first }; };

@@ -28,13 +28,13 @@ export default async (req: Request) => {
   if (!shipping) return Response.json({ error: "Please choose a delivery option again; prices may have changed." }, { status: 409 });
   if (shipping.needsAddress && !addressOk(address)) return Response.json({ error: "Please fill in your full delivery address." }, { status: 400 });
   const note = str(b.note, 500);
-  if (!shipping.needsAddress && !note) return Response.json({ error: "Please tell us your preferred pickup point." }, { status: 400 });
+  if (shipping.needsNote && !note) return Response.json({ error: "Please tell us your preferred PAXI store or collection area." }, { status: 400 });
 
   const subtotal = items.reduce((s, i) => s + i.price, 0), total = subtotal + shipping.price;
   for (let tries = 0; tries < 5; tries++) {
     const ref = "WW" + Math.floor(100000 + Math.random() * 900000);
     try {
-      await db.insert(orders).values({ ref, name, email, phone, address, note, items, subtotal, shipping: { ...shipping, live: q.live }, total });
+      await db.insert(orders).values({ ref, name, email, phone, address, note, items, subtotal, shipping: { ...shipping, live: q.live, parcel: q.parcel }, total });
       return Response.json({ ref, total }, { status: 201 });
     } catch (e: any) {
       if (!String(e?.cause?.code ?? e?.code).includes("23505")) { console.error(e); break; }
