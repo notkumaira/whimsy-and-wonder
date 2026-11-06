@@ -52,6 +52,10 @@ export default async (req: Request) => {
     if (req.method == "GET" && !id) return Response.json(await db.select().from(orders).orderBy(desc(orders.createdAt)).limit(200));
     const [o] = id ? await db.select().from(orders).where(eq(orders.id, id)) : [];
     if (!o) return Response.json({ error: "Order not found." }, { status: 404 });
+    if (req.method == "DELETE") {
+      await db.delete(orders).where(eq(orders.id, id));
+      return new Response(null, { status: 204 });
+    }
     const action = new URL(req.url).searchParams.get("do");
     try {
       if (req.method == "PUT") {
