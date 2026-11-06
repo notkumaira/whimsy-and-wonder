@@ -74,19 +74,15 @@ const SF=[["street_address","Street address"],["local_area","Suburb"],["city","C
 let SL=[],SA="",SE=-1,SC={};
 async function ship(){$("ls").innerHTML="<p>Loading…</p>";try{SC=await api("settings");SL=SC.locations||[];SA=SC.active||"";SE=SL.length?-1:-2;slist()}catch(x){$("ls").innerHTML=`<p>${esc(x.message)}</p>`}}
 const sadr=l=>[l.street_address,l.local_area,l.city,l.zone,l.code].filter(Boolean).join(", ");
-function slist(m){const d=SC,v=SE>=0?SL[SE]:{};
-$("ls").innerHTML=`<div class="note">${d.connected?`Manual shipping is enabled. Save courier, actual cost, tracking number and dispatch details on each order. Market collection can be arranged separately.`:"<b>Manual shipping is active.</b> No courier API is required. Arrange shipments with your chosen courier and record the details on each order."}</div>
-<div class="card" style="max-width:none;margin:0 0 14px"><h2 style="margin:0;font:22px Georgia,serif">Pickup locations</h2><small>Where the courier collects parcels from. Choose the one you’re sending from right now. Checkout prices and new courier bookings use it.</small>
-<div>${SL.map((l,i)=>`<div class="it" style="grid-template-columns:auto 1fr auto"><input type="radio" name="act" style="width:auto" ${l.id==SA?"checked":""} onchange="sact(${i})" aria-label="Use ${esc(l.label)}"><div class="in" onclick="sact(${i})"><b>${esc(l.label)}</b>${l.id==SA?" · <em>in use</em>":""}<small>${esc(sadr(l))}</small></div><div class="act"><button class="b o" onclick="sedit(${i})">Edit</button><button class="b o" onclick="sdel(${i})" aria-label="Delete">✕</button></div></div>`).join("")||"<p>No pickup locations yet. Add one below.</p>"}</div>
-${SE==-1?`<button class="b o" onclick="sedit(-2)">+ Add location</button>`:""}<div id="slm">${m||""}</div></div>
-${SE!=-1?`<form class="card" id="sf" style="max-width:none;margin:0"><h2 style="margin:0;font:22px Georgia,serif">${SE>=0?"Edit location":"New location"}</h2><label>Location name<input name="label" required placeholder="e.g. Home, Studio, Market stall" value="${esc(v.label)}"></label>${SF.map(([k,l])=>`<label>${l}${k=="zone"?`<select name="zone"><option value="">Choose…</option>${PV.map(p=>`<option ${v.zone==p?"selected":""}>${p}</option>`).join("")}</select>`:`<input name="${k}" value="${esc(v[k])}" ${["street_address","local_area","city","code","contact_name","contact_phone"].includes(k)?"required":""}>`}</label>`).join("")}<div class="act"><button class="b">Save</button>${SL.length?`<button type="button" class="b o" onclick="SE=-1;slist()">Cancel</button>`:""}</div><div id="sfm"></div></form>`:""}`;
-if($("sf"))$("sf").onsubmit=async e=>{e.preventDefault();$("sfm").textContent="Saving…";const f=Object.fromEntries(new FormData(e.target)),L=SL.slice();
-if(SE>=0)L[SE]={...L[SE],...f};else L.push({id:crypto.randomUUID(),...f});const first=!SL.length;
-try{await ssave(L,first?L[0].id:SA);SE=-1;slist("Saved.")}catch(x){$("sfm").textContent=x.message}}}
-async function ssave(L,a){const d=await api("settings",json("PUT",{locations:L,active:a}));SL=d.locations||[];SA=d.active||""}
-function sedit(i){SE=i;slist();$("sf").scrollIntoView({behavior:"smooth"})}
-async function sact(i){if(SL[i].id==SA)return;try{await ssave(SL,SL[i].id);slist("Couriers now collect from <b>"+esc(SL[i].label)+"</b>.")}catch(x){alert(x.message);slist()}}
-async function sdel(i){if(!confirm("Delete the pickup location “"+SL[i].label+"”?"))return;try{const L=SL.filter((_,k)=>k!=i);await ssave(L,SA);SE=SL.length?-1:-2;slist("Deleted.")}catch(x){alert(x.message)}}
+function slist(m){
+$("ls").innerHTML=`<div class="note"><b>Manual shipping is active.</b> Bob Go is not used for checkout or courier booking. Choose a courier yourself, then enter the courier, actual shipping cost, tracking number, dispatch date and status in each order.</div>
+<div class="card" style="max-width:none;margin:0 0 14px"><h2 style="margin:0;font:22px Georgia,serif">Customer delivery options</h2>
+<p>PAXI Standard: R59.95 estimate · PAXI Large: R109.95 estimate. These are indicative checkout charges; confirm current price, bag fit and destination availability when booking.</p>
+<p>Other courier delivery: customer enters their address. Confirm the courier and final shipping cost with them separately before dispatch.</p>
+<p>Market collection: free. Agree the upcoming market, date and collection time with the customer and save the arrangement on the order.</p>
+${m?`<small>${m}</small>`:""}</div>`;
+}
+
 function list(){const q=$("q").value.toLowerCase();
 $("ls").innerHTML=D[T].map((x,i)=>[x,i]).filter(([x])=>x.name.toLowerCase().includes(q)&&(T=="reviews"||filt=="All"||(filt=="Sold"?x.status=="Sold"&&x.category!="Crafts":x.category==filt))).map(([x,i])=>`<div class="it"><div class="th">${(x.images||[])[0]?`<img src="${x.images[0]}">`:"<i></i>"}</div><div class="in" onclick="edit(${i})"><b>${esc(x.name)}</b><small>${T=="products"?`${x.category} · R${Number(x.price)}${x.status=="Sold"&&x.category!="Crafts"?" · SOLD":""} · ${(x.images||[]).length} photo(s)`:`${"★".repeat(x.rating)} · ${esc(x.source)}`}</small></div><div class="act">${T=="products"?`${x.category=="Crafts"?"":`<button class="b o" onclick="sold(${i})">${x.status=="Sold"?"Relist":"Sold"}</button>`}<button class="b o" onclick="dup(${i})">Copy</button>`:""}<button class="b o" onclick="del(${i})" aria-label="Delete">✕</button></div></div>`).join("")||"<p>Nothing here yet. Tap + Add.</p>";
 $("chips").innerHTML=T=="products"?["All",...CATS,"Sold"].map(c=>`<button class="b ${c==filt?"":"o"}" onclick="filt='${c}';list()">${c}</button>`).join(""):""}
