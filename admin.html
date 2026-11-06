@@ -29,6 +29,62 @@ input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);wid
 .order-pill.paid{background:#e5f2e7;color:#245b32}.order-pill.shipped{background:#e5edf8;color:#254d79}.order-pill.cancelled{background:#f8e5e5;color:#8b2631}.order-pill.awaiting-payment{background:#fff1d8;color:#76500d}
 .order-body{border-top:1px solid var(--line);padding:16px;display:grid;gap:13px}.order-section{display:grid;gap:5px}.order-section h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#806d66;margin:0}.order-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.order-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.b.danger{background:#fff;color:#9d1d2f;border-color:#d9aeb3}.order-empty{background:#fff;border:1px dashed var(--line);border-radius:12px;padding:24px;text-align:center;color:#705d59}
 @media(max-width:600px){.order-tools{grid-template-columns:1fr}.order-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.order-grid{grid-template-columns:1fr}.order-card summary{padding:13px}.order-body{padding:13px}}
+
+/* Mobile layout refinements */
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.tabs .b{min-width:0;padding:10px 5px;font-size:13px;letter-spacing:.045em}
+.tool{gap:8px}
+.tool input{min-width:0}
+#chips{gap:6px;margin:8px 0 14px}
+#chips .b{padding:6px 10px;font-size:12px;letter-spacing:.035em}
+.it{grid-template-columns:64px minmax(0,1fr) auto;gap:10px;padding:10px;margin-bottom:10px}
+.it .th img,.it .th i{width:64px;height:64px}
+.it .in{min-width:0;overflow-wrap:anywhere}
+.it .in b{display:block;font-size:17px;line-height:1.25}
+.it .in small{font-size:13px;line-height:1.35;margin-top:4px}
+.it .act{justify-content:flex-end;gap:5px}
+.it .act .b{padding:7px 9px;font-size:11px;letter-spacing:.025em}
+.order-searchbar{margin:14px 0 9px}
+.order-searchbar input{display:block;width:100%;min-height:48px;padding:12px 14px;font-size:16px}
+.order-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.order-filters .order-filter{padding:6px 10px;font-size:11px;letter-spacing:.025em;line-height:1.25}
+.order-filters .order-filter.active{background:var(--red);color:#fff;border-color:var(--red)}
+.order-stats{gap:7px}
+.order-stat{padding:10px}
+.order-stat b{font-size:19px}
+.order-card{margin-bottom:10px}
+@media(max-width:600px){
+ main{padding:12px}
+ header{gap:10px;padding:10px 14px}
+ header h1{max-width:68%;font-size:clamp(26px,7vw,34px)!important;line-height:1.05!important}
+ header .act{flex-shrink:0}
+ header .b{padding:8px 10px;font-size:11px}
+ .tabs{gap:5px;margin-bottom:12px}
+ .tabs .b{padding:9px 3px;font-size:11px;letter-spacing:.015em}
+ .tool{align-items:stretch}
+ .tool input{min-width:0}
+ .tool .b{padding:9px 11px;white-space:nowrap}
+ .it{grid-template-columns:56px minmax(0,1fr);gap:9px;padding:9px}
+ .it .th img,.it .th i{width:56px;height:56px}
+ .it .in b{font-size:16px}
+ .it .in small{font-size:12px}
+ .it .act{grid-column:2;justify-content:flex-start;margin-top:2px}
+ .it .act .b{padding:6px 9px;font-size:10px}
+ .order-searchbar{margin-top:10px}
+ .order-filters{gap:5px}
+ .order-filters .order-filter{padding:6px 8px;font-size:10px}
+ .order-stats{margin:10px 0}
+ .order-stat{padding:9px}
+ .order-stat b{font-size:18px}
+ .order-card summary{grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:12px}
+ .order-main strong{font-size:15px;overflow-wrap:anywhere}
+ .order-amount{font-size:16px}
+ .bar{padding:8px 12px;font-size:11px;align-items:flex-start}
+}
+@media(min-width:601px){
+ .it{grid-template-columns:72px minmax(0,1fr) auto;padding:12px}
+ .it .th img,.it .th i{width:72px;height:72px}
+}
 </style><link href="https://fonts.googleapis.com/css2?family=Fleur+De+Leah&family=EB+Garamond:ital,wght@0,400;1,400&family=Dai+Banna+SIL&display=swap" rel="stylesheet">
 <style>/* Storefront look: same palette and fonts as the main site */
 :root{--ink:#c81847;--red:#96183d;--bg:#fff5f5;--line:#e2b5b6;--wine:#ce96a2;--script:'Fleur De Leah','Snell Roundhand',cursive;--serif:'EB Garamond',Georgia,serif;--label:'Dai Banna SIL','EB Garamond',serif}
@@ -88,14 +144,15 @@ function olist(){
  <div class="order-stat"><b>${counts.paid}</b><small>Paid · to fulfil</small></div>
  <div class="order-stat"><b>${Rd(money)}</b><small>Money received</small></div>
  </div>
- <div class="order-tools"><input id="order-search" type="search" placeholder="Search order, customer, email, phone or item…" value="${esc(orderQuery)}" oninput="orderQuery=this.value;orderResults()">
- <select id="order-filter" aria-label="Filter orders" onchange="orderStatus=this.value;orderResults()">
- ${[["all","All statuses"],["awaiting-payment","Awaiting payment"],["paid","Paid"],["shipped","Shipped"],["cancelled","Cancelled"]].map(([v,l])=>`<option value="${v}" ${orderStatus==v?"selected":""}>${l}</option>`).join("")}
- </select></div>
+ <div class="order-searchbar"><input id="order-search" type="search" aria-label="Search orders" placeholder="Search orders, customers, email, phone or items…" value="${esc(orderQuery)}" oninput="orderQuery=this.value;orderResults()"></div>
+ <div class="order-filters" role="group" aria-label="Filter orders by status">
+ ${[["all","All"],["awaiting-payment","Awaiting payment"],["paid","Paid"],["shipped","Shipped"],["cancelled","Cancelled"]].map(([v,l])=>`<button type="button" class="b order-filter ${orderStatus==v?"active":""}" aria-pressed="${orderStatus==v}" onclick="setOrderStatus('${v}')">${l}</button>`).join("")}
+ </div>
  <div id="order-results-count" class="note">${filtered.length} of ${O.length} orders</div>
  <div id="order-results">${orderCards(filtered)}</div>`;
  $("ls").innerHTML=header;
 }
+function setOrderStatus(status){orderStatus=status;olist()}
 function orderResults(){
  const r=$("order-results"),n=$("order-results-count"),items=O.filter(orderMatches);
  if(n)n.textContent=items.length+" of "+O.length+" orders";
