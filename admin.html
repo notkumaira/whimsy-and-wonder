@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Whimsy &amp; Wonder · Admin</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ce96a2"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="W&amp;W Admin"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/admin-icon.svg" type="image/svg+xml"><meta name="robots" content="noindex"><title>Whimsy &amp; Wonder · Admin</title>
 <style>:root{--ink:#2a0810;--red:#8f1830;--bg:#f6ede6;--line:#d9c6bd;--wine:#3b0b16}*{box-sizing:border-box}body{margin:0 0 76px;font:16px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--wine);color:#f3e6dc;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}h1{font:22px Georgia,serif;margin:0}main{max-width:820px;margin:auto;padding:16px}
 .b{background:var(--red);color:#fff;border:1px solid var(--red);padding:9px 14px;cursor:pointer;font:inherit;border-radius:8px}.b.o{background:#fff;color:var(--ink);border-color:var(--line)}.b:disabled{opacity:.5}
@@ -37,10 +37,10 @@ body{font:400 18px/1.5 var(--serif)}header{color:#fff;padding:10px clamp(14px,3v
 .card,.it,.sheet form,input,select,textarea,.pills span,.pt img,.it .th img,.it .th i,.addp{border-radius:0!important}.card,.it{border:2px solid var(--red)}input,select,textarea{border:2px solid var(--red);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:2px}label{font:400 14px var(--label);text-transform:uppercase;letter-spacing:.05em}
 .note{border-left-color:var(--red)}.bar{border-top:2px solid var(--red)}.sheet{background:#2a081280}</style></head><body>
-<header><h1>Whimsy &amp; Wonder · Admin</h1><button class="b o" id="so" onclick="signOut()" hidden>Sign out</button></header>
+<header><h1>Whimsy &amp; Wonder · Admin</h1><div class="act"><button class="b o" id="install" onclick="installAdminApp()" hidden>Install app</button><button class="b o" id="so" onclick="signOut()" hidden>Sign out</button></div></header>
 <main id="setup" hidden><div class="note" id="sm"></div></main>
 <form class="card" id="login" hidden><h2 style="margin:0;font:22px Georgia,serif" id="lt">Sign in</h2><p id="lx" style="margin:0;font-size:14px" hidden></p><label id="lel">Email<input type="email" id="le" required autocomplete="username"></label><label>Password<input type="password" id="lp" required minlength="8" autocomplete="current-password"></label><button class="b" id="lb">Sign in</button><div id="lm" style="color:#8f1830"></div><small id="ll"><a href="#" onclick="return mode('signup')">First time? Create your account</a> · <a href="#" onclick="return mode('forgot')">Forgot password?</a></small><small id="lbk" hidden><a href="#" onclick="return mode('login')">Back to sign in</a></small></form>
-<main id="app" hidden><div class="tabs"><button class="b on" id="tp" onclick="tab('products')">Items</button><button class="b" id="tr" onclick="tab('reviews')">Reviews</button><button class="b" id="to" onclick="tab('orders')">Orders</button><button class="b" id="ts" onclick="tab('shipping')">Shipping</button></div>
+<main id="app" hidden><div class="note" id="offlineNotice" hidden>You’re offline. You can view this page, but orders, products and saving changes need an internet connection.</div><div class="tabs"><button class="b on" id="tp" onclick="tab('products')">Items</button><button class="b" id="tr" onclick="tab('reviews')">Reviews</button><button class="b" id="to" onclick="tab('orders')">Orders</button><button class="b" id="ts" onclick="tab('shipping')">Shipping</button></div>
 <div class="tool" id="tl"><input id="q" placeholder="Search…" oninput="list()"><button class="b" onclick="edit(-1)">+ Add</button></div><div id="chips"></div><div id="ls"></div></main>
 <div id="sh" class="sheet" hidden><form id="ef"></form></div>
 <div class="bar" id="bar" hidden><span id="live"></span><span>Saved changes go live on the site instantly</span></div>
@@ -170,5 +170,35 @@ async function run(p){try{await p;refresh()}catch(x){alert(x.message)}}
 function sold(i){const x=D.products[i];run(api("products/"+x.id,json("PUT",{status:x.status=="Sold"?"Available":"Sold"})))}
 function dup(i){const{id,createdAt,...x}=D.products[i];run(api("products",json("POST",{...x,name:x.name+" (copy)"})))}
 function del(i){if(confirm("Delete this "+(T=="products"?"item":"review")+"?"))run(api(T+"/"+D[T][i].id,{method:"DELETE"}))}
+let deferredInstallPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{
+  event.preventDefault();
+  deferredInstallPrompt=event;
+  $("install").hidden=false;
+});
+window.addEventListener("appinstalled",()=>{
+  deferredInstallPrompt=null;
+  $("install").hidden=true;
+});
+async function installAdminApp(){
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt=null;
+  $("install").hidden=true;
+}
+function updateConnectionNotice(){
+  const notice=$("offlineNotice");
+  if(notice)notice.hidden=navigator.onLine;
+}
+window.addEventListener("online",updateConnectionNotice);
+window.addEventListener("offline",updateConnectionNotice);
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
+    navigator.serviceWorker.register("/sw.js",{scope:"/"})
+      .catch(error=>console.warn("Admin app offline support could not be registered:",error));
+  });
+}
+updateConnectionNotice();
 init();
 </script></body></html>
