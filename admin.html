@@ -11,7 +11,7 @@ input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);wid
 #ph{display:flex;gap:8px;flex-wrap:wrap}.pt{position:relative;width:84px;height:84px}.pt img{width:100%;height:100%;object-fit:cover;border-radius:8px;cursor:pointer}.pt button{position:absolute;top:-6px;right:-6px;border:0;background:var(--red);color:#fff;border-radius:50%;width:22px;height:22px;cursor:pointer}.pt em{position:absolute;left:4px;bottom:4px;background:#000a;color:#fff;font-size:10px;padding:1px 5px;border-radius:4px}
 .addp{width:84px;height:84px;border:2px dashed var(--line);border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--red);font-size:13px;text-align:center}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:4;font-size:14px}[hidden]{display:none!important}
-/* Order dashboard */
+/* Order dashboard */\nmain:has(.order-stats){max-width:1120px}\n
 .order-tools{display:grid;grid-template-columns:minmax(220px,1fr) 220px;gap:10px;margin:14px 0}
 .order-tools input,.order-tools select,.order-card input,.order-card select,.order-card textarea{width:100%;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:inherit}
 .order-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
@@ -124,6 +124,13 @@ function orderCards(items){
 }
 async function ostById(id,st){const i=O.findIndex(o=>o.id==id);if(i>=0)await ost(i,st)}
 
+async function deleteOrder(id,b){
+ const order=O.find(o=>o.id==id);if(!order)return;
+ const typed=prompt("Permanently delete order "+order.ref+"? This cannot be undone. Type DELETE to confirm.");
+ if(typed!=="DELETE")return;
+ const r=await obusy(b,api("orders/"+id,{method:"DELETE"}));
+ if(r===null){O=O.filter(o=>o.id!=id);olist()}
+}
 async function obusy(b,p){const t=b.textContent;b.disabled=true;b.textContent="Working…";try{return await p}catch(x){alert(x.message)}finally{b.disabled=false;b.textContent=t}}
 async function ost(i,st){try{O[i]=await api("orders/"+O[i].id,json("PUT",{status:st}));olist()}catch(x){alert(x.message);olist()}}
 async function saveFulfil(i,b){const o=O[i];const payload={provider:$("fp"+i).value,cost:$("fc"+i).value,tracking_reference:$("ft"+i).value,dispatched_at:$("fd"+i).value,status:$("fs"+i).value,notes:$("fn"+i).value};const r=await obusy(b,api("orders/"+o.id+"?do=fulfil",json("POST",payload)));if(r){O[i]=r;olist()}}
