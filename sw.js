@@ -1,5 +1,5 @@
-const CACHE = "ww-admin-shell-v2";
-const SHELL = ["/offline.html", "/manifest.webmanifest", "/admin-icon.png"];
+const CACHE = "ww-app-shell-v3";
+const SHELL = ["/", "/account.html", "/offline.html", "/manifest.webmanifest", "/shop.webmanifest", "/admin-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -34,7 +34,7 @@ self.addEventListener("fetch", event => {
           return response;
         })
         .catch(async () => {
-          return caches.match("/offline.html");
+          return (await caches.match(request)) || (await caches.match("/offline.html"));
         })
     );
     return;
