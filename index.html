@@ -39,26 +39,29 @@ label.k1{display:flex;align-items:center;gap:10px;font:400 clamp(18px,1.8vw,24px
 .x{background:none;border:0;color:inherit;font-size:28px;cursor:pointer}#dr input:not([type=radio]),#dr textarea{font-size:18px;padding:12px}#dr .sub{font-size:44px}
 @media(max-width:600px){html,body{overflow-x:clip}header{padding:env(safe-area-inset-top,0px) 14px 4px;gap:0 12px;min-height:56px;flex-wrap:nowrap;position:sticky;justify-content:space-between}.menu-toggle{display:flex;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;padding:8px;background:none;border:0;color:#fff;cursor:pointer;flex:none}.menu-toggle span{display:block;width:23px;height:2px;background:#fff;border-radius:2px}header nav{display:none;position:absolute;top:100%;left:0;right:0;z-index:10;background:var(--rose);padding:8px 18px 16px;box-shadow:0 8px 14px #4b102522;flex-direction:column;align-items:stretch;gap:0}header nav.open{display:flex}header nav a{font-size:25px;line-height:1.45;white-space:normal;padding:5px 0;border-bottom:1px solid #ffffff55}.bk{font:400 22px/1 var(--script);display:flex;align-items:center;gap:7px;flex:none;padding:4px 0;white-space:nowrap}.bk img{height:30px;width:auto;display:block}.hero{position:relative;min-height:max(520px,calc(100svh - 56px));justify-content:center;align-items:center;text-align:center;padding:28px 18px 136px}.hero .t{font-size:24vw}.hr1,.hr2{flex-direction:column;justify-content:center;align-items:center;gap:0}.hr1 .t:last-child{padding:0;font-size:16vw;margin:.5vw 0 1.5vw}.hr2{margin-top:0}.shopnow{font-size:36px;margin:0}.hero .shopnow{position:absolute;left:50%;bottom:56px;transform:translateX(-50%)}.sec{padding-top:24px;padding-bottom:48px}.hd{margin-bottom:22px}.grid{gap:26px 14px}.pr{flex-wrap:wrap;gap:0 8px}.add{white-space:nowrap}.big{font-size:52px;margin-bottom:14px}.panel{padding:20px 16px}.sv,.rc{padding:20px}}
 
-/* Commission and custom request forms: spacious desktop layout, compact mobile layout. */
+/* Commission form: compact desktop grid without changing any fields or options. */
 @media(min-width:850px){
-  .panel:has(>form.cf){max-width:1100px;padding:clamp(32px,4vw,58px)}
-  form.cf{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3vw,42px);row-gap:clamp(18px,2vw,28px);align-items:start}
-  form.cf>label:nth-of-type(5),
-  form.cf>label:nth-of-type(8),
-  form.cf>.dyn,
-  form.cf>.insp,
-  form.cf>.pv,
-  form.cf>.sub,
-  form.cf>.msg{grid-column:1/-1}
-  form.cf>.dyn{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(22px,3vw,42px);row-gap:clamp(16px,2vw,26px)}
-  form.cf>.dyn label{min-width:0}
-  form.cf textarea{min-height:150px}
-  form.cf .insp{align-items:center}
-  form.cf>.pv{min-height:0}
+  #fk.panel{max-width:1180px;padding:20px 26px;margin-top:22px}
+  #fk form.cf{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:9px;align-items:start}
+  #fk form.cf>label{min-width:0;gap:4px;font-size:17px;line-height:1.05}
+  #fk form.cf input,#fk form.cf select,#fk form.cf textarea{min-width:0;font-size:17px;padding:8px 10px;border-width:1px}
+  #fk form.cf textarea{height:58px;min-height:58px;resize:vertical}
+  #fk form.cf>.dyn{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px;row-gap:9px}
+  #fk form.cf>.dyn label{min-width:0;gap:4px;font-size:16px}
+  #fk form.cf>.dyn input{font-size:16px;padding:8px 10px}
+  #fk form.cf>label:nth-of-type(5){grid-column:span 2}
+  #fk form.cf>.insp{grid-column:1/-1;align-items:center;gap:10px;font-size:17px}
+  #fk form.cf label.fbtn{padding:7px 15px;font-size:16px}
+  #fk form.cf>.pv{grid-column:1/-1;min-height:0}
+  #fk form.cf>.sub{grid-column:1/-1;font-size:42px;margin:0 auto;padding:.18em 1em}
+  #fk form.cf>.msg{grid-column:1/-1;font-size:18px}
 }
 @media(min-width:850px) and (max-width:1050px){
-  form.cf label{font-size:clamp(17px,2vw,23px)}
-  form.cf input,form.cf select,form.cf textarea{font-size:20px;padding:14px}
+  #fk.panel{padding:16px}
+  #fk form.cf{column-gap:12px;row-gap:8px}
+  #fk form.cf>label{font-size:15px}
+  #fk form.cf input,#fk form.cf select,#fk form.cf textarea{font-size:15px;padding:7px 8px}
+  #fk form.cf>.dyn{column-gap:12px;row-gap:8px}
 }
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="rough" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter></svg>
