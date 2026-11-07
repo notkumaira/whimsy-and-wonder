@@ -2,6 +2,7 @@ import type { Config } from "@netlify/functions";
 import { db } from "../../db/index.js";
 import { orders } from "../../db/schema.js";
 import { addressOk, cartItems, isArmCuff, quote } from "../../lib/shipping.js";
+import { sendOrderReceived, sendStoreEmail } from "../../lib/resend.js";
 
 const str = (v: unknown, n = 300) => String(v ?? "").trim().slice(0, n);
 
@@ -35,6 +36,10 @@ export default async (req: Request) => {
     const ref = "WW" + Math.floor(100000 + Math.random() * 900000);
     try {
       await db.insert(orders).values({ ref, name, email, phone, address, note, items, subtotal, shipping: { ...shipping, live: q.live, parcel: q.parcel }, total });
+      const receiptOrder = { ref, name, email, items, subtotal, shipping, total };
+      await sendOrderReceived(receiptOrder);
+      const adminEmail = process.env.STORE_NOTIFICATION_EMAIL;
+      if (adminEmail) await sendStoreEmail({ to: adminEmail, subject: `New Whimsy & Wonder order ${ref}`, replyTo: email, html: `<h2>New order received</h2><p><strong>${ref}</strong></p><p>${name} · ${email} · ${phone}</p><p>${items.map((item) => `${item.name} × 1`).join("<br>")}</p><p>Total: R${total.toFixed(2)}</p><p>Shipping: ${shipping.name}</p>` });
       return Response.json({ ref, total }, { status: 201 });
     } catch (e: any) {
       if (!String(e?.cause?.code ?? e?.code).includes("23505")) { console.error(e); break; }
