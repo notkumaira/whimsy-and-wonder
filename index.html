@@ -191,7 +191,7 @@ async function loadData(){try{const d=await fetch("/api/catalog",{cache:"no-stor
 if(d.products.length||d.reviews.length){P=d.products.map(x=>({id:x.id,n:x.name,c:x.category=="Witchy"?"Esoteric":x.category,p:Number(x.price),st:x.status,d:x.description,parcel:x.parcel||"small",imgs:x.images||[]}));RV=d.reviews.map(x=>({name:x.name,rating:x.rating,text:x.text,source:x.source,imgs:x.images||[]}))}
 else{const d=await fetch("data/site.json").then(r=>r.json());if(Array.isArray(d.products))P=d.products;if(Array.isArray(d.reviews))RV=d.reviews}}catch(e){}
 P.forEach((x,i)=>{x.id=x.id||"d"+i});all()}
-if(/_token=/.test(location.hash))location.replace("/admin.html"+location.hash);
+if(/(?:confirmation_token|recovery_token|invite_token|access_token|refresh_token)=/.test(location.hash)){(async()=>{try{const identity=await import("https://esm.sh/@netlify/identity@2.0.1");const result=await identity.handleAuthCallback();if(!result)return;if(result.type==="invite"){location.replace("/admin.html#invite_token="+encodeURIComponent(result.token||""));return}const admin=await fetch("/api/admin/me",{credentials:"same-origin",cache:"no-store"});if(admin.ok){location.replace("/admin.html");return}location.replace("/account.html"+(result.type==="recovery"?"?reset=1":"?confirmed=1"))}catch(error){console.error("Account confirmation failed",error);location.replace("/account.html?auth_error=1")}})()}
 all();loadData();if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadData()});
 {const h=location.hash.slice(1);if(VM[h])show(h)}
 </script></body></html>
