@@ -9,7 +9,7 @@ import { orders } from "../../db/schema.js";
 export default async (req: Request) => {
   if (req.method !== "GET") return Response.json({ error: "Method not allowed." }, { status: 405 });
   const user = await getUser();
-  if (!user?.email || !(user.confirmed_at || user.email_verified)) return Response.json({ error: "Please confirm your email address before viewing orders." }, { status: 401 });
+  if (!user?.email || !(user.confirmedAt || user.confirmed_at || user.email_verified)) return Response.json({ error: "Please confirm your email address before viewing orders." }, { status: 401 });
   const rows = await db.select({
     ref: orders.ref, name: orders.name, email: orders.email, items: orders.items,
     subtotal: orders.subtotal, shipping: orders.shipping, total: orders.total,
