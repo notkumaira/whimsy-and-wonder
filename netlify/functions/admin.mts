@@ -5,6 +5,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { orders, products, reviews } from "../../db/schema.js";
 import { isAdminEmail } from "../../lib/admins.js";
+import { sendOrderStatus } from "../../lib/resend.js";
 import { bookShipment, getLocations, LOCATION_KEYS, refreshShipment, saveLocations, waybillUrl } from "../../lib/shipping.js";
 
 const TABLES = { products, reviews };
@@ -62,6 +63,7 @@ export default async (req: Request) => {
         const { status } = await req.json();
         if (!["awaiting-payment", "paid", "shipped", "cancelled"].includes(status)) return Response.json({ error: "Unknown status." }, { status: 400 });
         const [row] = await db.update(orders).set({ status }).where(eq(orders.id, id)).returning();
+        if (o.status !== status) await sendOrderStatus({ ...row, status });
         return Response.json(row);
       }
       if (action == "fulfil" && req.method == "POST") {
