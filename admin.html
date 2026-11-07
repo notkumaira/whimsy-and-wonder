@@ -115,6 +115,7 @@ const json=(method,body)=>({method,headers:{"content-type":"application/json"},b
 function fail(m){$("setup").hidden=false;$("sm").innerHTML=m}
 async function init(){try{ID=await import("https://esm.sh/@netlify/identity@2.0.0")}catch(e){return fail("Couldn’t load the sign-in tools. Check your connection and refresh.")}
 try{const cb=await ID.handleAuthCallback();if(cb?.type=="invite"){invite=cb.token;return mode("invite")}if(cb?.type=="recovery")return mode("reset");if(cb?.type=="confirmation")history.replaceState(null,"",location.pathname)}catch(e){gate();$("lm").textContent=e.message;return}
+if(new URLSearchParams(location.search).has("reset"))return mode("reset");
 (await ID.getUser())?start():gate()}
 function gate(){$("app").hidden=true;$("so").hidden=true;$("sh").hidden=true;$("login").hidden=false}
 function mode(m){M=m;gate();$("lm").textContent="";const L={login:["Sign in","Sign in"],signup:["Create your account","Create account","Use the shop’s admin email and choose a password (at least 8 characters)."],forgot:["Reset your password","Send reset link","We’ll email you a link to choose a new password."],invite:["Accept your invite","Set password","Choose a password to finish setting up your account."],reset:["Choose a new password","Save password"]}[m];
