@@ -1,5 +1,5 @@
-const CACHE = "ww-app-shell-v4";
-const SHELL = ["/", "/account.html", "/offline.html", "/manifest.webmanifest", "/shop.webmanifest", "/admin-icon.svg"];
+const CACHE = "ww-app-shell-v5";
+const SHELL = ["/", "/account.html", "/offline.html", "/manifest.webmanifest", "/shop.webmanifest", "/app-icon.png"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
