@@ -1,4 +1,4 @@
-const CACHE = "ww-app-shell-v5";
+const CACHE = "ww-app-shell-v6";
 const SHELL = ["/", "/account.html", "/offline.html", "/manifest.webmanifest", "/shop.webmanifest", "/app-icon.png"];
 
 self.addEventListener("install", event => {
@@ -45,4 +45,29 @@ self.addEventListener("fetch", event => {
       caches.match(request).then(cached => cached || fetch(request))
     );
   }
+});
+
+// Order alerts for the admin app. The push itself is empty; fetch the details so the alert says who ordered.
+self.addEventListener("push", event => {
+  event.waitUntil((async () => {
+    let title = "New order", body = "A new order has come through.";
+    try {
+      const r = await fetch("/api/admin/latest-order", { credentials: "same-origin", cache: "no-store" });
+      const o = r.ok ? await r.json() : null;
+      if (o && o.ref) {
+        title = "New order " + o.ref;
+        body = o.name + " · R" + Number(o.total || 0).toFixed(2) + " · " + o.count + (o.count == 1 ? " item" : " items");
+      }
+    } catch (e) {}
+    await self.registration.showNotification(title, { body, icon: "/app-icon.png", badge: "/app-icon.png", tag: "new-order", renotify: true });
+  })());
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil((async () => {
+    const open = (await clients.matchAll({ type: "window", includeUncontrolled: true })).find(c => new URL(c.url).pathname === "/admin.html");
+    if (open) { await open.focus(); open.postMessage({ type: "open-orders" }); }
+    else await clients.openWindow("/admin.html#orders");
+  })());
 });
