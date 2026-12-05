@@ -99,7 +99,7 @@ body{font:400 18px/1.5 var(--serif)}header{color:#fff;padding:10px clamp(14px,3v
 .card,.it,.sheet form,input,select,textarea,.pills span,.pt img,.it .th img,.it .th i,.addp{border-radius:0!important}.card,.it{border:2px solid var(--red)}input,select,textarea{border:2px solid var(--red);color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:2px}label{font:400 14px var(--label);text-transform:uppercase;letter-spacing:.05em}
 .note{border-left-color:var(--red)}.sheet{background:#2a081280}</style></head><body>
-<header><h1>Whimsy &amp; Wonder · Admin</h1><div class="act"><button class="b o" id="install" onclick="installAdminApp()">Install app</button><button class="b o" id="so" onclick="signOut()" hidden>Sign out</button></div></header>
+<header><h1>Whimsy &amp; Wonder · Admin</h1><div class="act"><button class="b o" id="install" onclick="installAdminApp()">Install app</button><button class="b o" id="push" onclick="togglePush()" hidden>Enable order alerts</button><button class="b o" id="so" onclick="signOut()" hidden>Sign out</button></div></header>
 <main id="setup" hidden><div class="note" id="sm"></div></main>
 <form class="card" id="login" hidden><h2 style="margin:0;font:22px Georgia,serif" id="lt">Sign in</h2><p id="lx" style="margin:0;font-size:14px" hidden></p><label id="lel">Email<input type="email" id="le" required autocomplete="username"></label><label>Password<input type="password" id="lp" required minlength="8" autocomplete="current-password"></label><button class="b" id="lb">Sign in</button><div id="lm" style="color:#8f1830"></div><small id="ll"><a href="#" onclick="return mode('signup')">First time? Create your account</a> · <a href="#" onclick="return mode('forgot')">Forgot password?</a></small><small id="lbk" hidden><a href="#" onclick="return mode('login')">Back to sign in</a></small></form>
 <main id="app" hidden><div class="note" id="offlineNotice" hidden>You’re offline. You can view this page, but orders, products and saving changes need an internet connection.</div><div class="tabs"><button class="b on" id="tp" onclick="tab('products')">Items</button><button class="b" id="tr" onclick="tab('reviews')">Reviews</button><button class="b" id="to" onclick="tab('orders')">Orders</button><button class="b" id="ts" onclick="tab('shipping')">Shipping</button></div>
@@ -128,7 +128,7 @@ history.replaceState(null,"",location.pathname);$("lp").value="";start()}
 catch(x){$("lm").textContent=M=="signup"&&x.status>=400&&x.status<500&&x.status!=422?"That email isn’t on the admin list, or already has an account.":x.status==401?"Incorrect email or password.":x.message}finally{b.disabled=false}};
 async function signOut(){try{await ID.logout()}catch(e){}mode("login")}
 async function start(){try{await api("me")}catch(x){if(!$("login").hidden){$("lm").textContent="This account doesn’t have admin access.";try{await ID.logout()}catch(e){}}return}
-$("login").hidden=true;$("app").hidden=false;$("so").hidden=false;refresh()}
+$("login").hidden=true;$("app").hidden=false;$("so").hidden=false;refresh();if(location.hash=="#orders")tab("orders");pushButton()}
 async function refresh(){try{const r=await fetch("/api/catalog",{cache:"no-store"});if(!r.ok)throw 0;D=await r.json();list()}catch(e){alert("Couldn’t load your items. Please refresh.")}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("app").hidden&&$("sh").hidden)T=="orders"?orders():T!="shipping"&&refresh()});
 function tab(t){T=t;filt="All";["products","reviews","orders","shipping"].forEach((x,k)=>$(["tp","tr","to","ts"][k]).classList.toggle("on",t==x));$("tl").hidden=$("chips").hidden=t=="orders"||t=="shipping";
@@ -256,6 +256,22 @@ async function installAdminApp(){
   deferredInstallPrompt=null;
   $("install").hidden=true;
 }
+// Order alerts: this phone or computer signs up to be told when an order comes in.
+const pushOk=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const keyBytes=k=>Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")),c=>c.charCodeAt(0));
+async function pushButton(){const b=$("push");b.hidden=false;if(!pushOk())return;
+  try{const sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription();
+    if(sub&&Notification.permission=="granted"){b.textContent="Order alerts on ✓";api("push",json("POST",{endpoint:sub.endpoint})).catch(()=>{})}else b.textContent="Enable order alerts"}catch(e){}}
+async function togglePush(){
+  if(!pushOk()){alert(/iphone|ipad|ipod/i.test(navigator.userAgent)?"To get order alerts on an iPhone or iPad, first add this app to your Home Screen (Share, then Add to Home Screen). Open it from the Home Screen and tap Enable order alerts there.":"This browser can’t show order alerts. Try Chrome, Edge, Firefox or Safari.");return}
+  const b=$("push");b.disabled=true;
+  try{const reg=await navigator.serviceWorker.ready,old=await reg.pushManager.getSubscription();
+    if(old&&Notification.permission=="granted"){if(confirm("Turn off order alerts on this device?")){await api("push",json("DELETE",{endpoint:old.endpoint}));await old.unsubscribe()}return}
+    if(await Notification.requestPermission()!="granted"){alert("Notifications are blocked for this site. Allow them in your browser or phone settings, then try again.");return}
+    const {publicKey}=await api("push"),sub=old||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(publicKey)});
+    await api("push",json("POST",{endpoint:sub.endpoint}));
+  }catch(e){alert(e.message||"Couldn’t turn on order alerts. Please try again.")}finally{b.disabled=false;pushButton()}}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data?.type=="open-orders"&&!$("app").hidden)tab("orders")});
 function updateConnectionNotice(){
   const notice=$("offlineNotice");
   if(notice)notice.hidden=navigator.onLine;

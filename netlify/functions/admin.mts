@@ -6,6 +6,7 @@ import { db } from "../../db/index.js";
 import { orders, products, reviews } from "../../db/schema.js";
 import { isAdminEmail } from "../../lib/admins.js";
 import { sendOrderStatus } from "../../lib/resend.js";
+import { addSubscription, getVapid, removeSubscription } from "../../lib/push.js";
 import { bookShipment, getLocations, LOCATION_KEYS, refreshShipment, saveLocations, waybillUrl } from "../../lib/shipping.js";
 
 const TABLES = { products, reviews };
@@ -27,6 +28,25 @@ export default async (req: Request) => {
 
   const [what, id] = new URL(req.url).pathname.replace(/^\/api\/admin\/?/, "").split("/");
   if (what == "me") return Response.json({ email: user.email });
+
+  if (what == "latest-order") {
+    const [o] = await db.select({ ref: orders.ref, name: orders.name, total: orders.total, items: orders.items }).from(orders).orderBy(desc(orders.createdAt)).limit(1);
+    return Response.json(o ? { ref: o.ref, name: o.name, total: o.total, count: o.items.length } : {}, { headers: { "cache-control": "no-store" } });
+  }
+
+  // Order alerts: this device signs up (POST), signs off (DELETE) or asks for the public key it needs to sign up (GET).
+  if (what == "push") {
+    if (req.method == "POST" || req.method == "DELETE") {
+      const endpoint = String((await req.json().catch(() => ({}))).endpoint ?? "");
+      if (req.method == "DELETE") {
+        await removeSubscription(endpoint);
+        return new Response(null, { status: 204 });
+      }
+      if (!(await addSubscription(endpoint))) return Response.json({ error: "This device can't receive order alerts." }, { status: 400 });
+      return Response.json({ ok: true });
+    }
+    return Response.json({ publicKey: (await getVapid()).publicKey }, { headers: { "cache-control": "no-store" } });
+  }
 
   if (what == "upload" && req.method == "POST") {
     const body = await req.arrayBuffer();

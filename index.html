@@ -72,6 +72,33 @@ label.k1{display:flex;align-items:center;gap:10px;font:400 clamp(18px,1.8vw,24px
 @media(max-width:849px){
   .svc{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Mobile only: compact, type-first request forms. Desktop layout above is untouched. */
+.more{display:none}
+@media(max-width:600px){
+  form.cf,form.rf,form.jn{gap:10px}
+  form.cf label,form.rf label,form.jn label{font-size:13px;gap:4px;letter-spacing:.04em}
+  form.cf input,form.cf select,form.cf textarea,form.rf input,form.rf select,form.rf textarea,form.jn input{font-size:16px;padding:10px 12px;border-width:1.5px}
+  form.cf .tel span{font-size:16px;padding:0 10px;border-width:1.5px}
+  form.cf textarea{height:84px;min-height:84px}form.rf textarea{height:96px;min-height:96px}
+  .panel:has(>form.cf),.panel:has(>form.rf){padding:16px}
+  /* Choose the request type first, then answer its questions, then say who you are. */
+  form.cf{grid-template-columns:1fr 1fr}form.cf>*{grid-column:1/-1}
+  form.cf>label:nth-of-type(4){order:1}form.cf>.dyn{order:2;gap:10px}form.cf>label:nth-of-type(5){order:3}
+  form.cf>label:nth-of-type(1){order:4}form.cf>label:nth-of-type(2){order:5}form.cf>label:nth-of-type(3){order:6}
+  form.cf>.more{order:7;display:block;grid-column:1/-1;background:none;border:1.5px dashed var(--wine);color:var(--wine);font:400 16px var(--serif);padding:9px;cursor:pointer}
+  form.cf>.opt{order:8}form.cf>.insp{order:9}form.cf>.pv{order:10}form.cf>.sub{order:11}form.cf>.msg{order:12}
+  form.cf>label.half{grid-column:auto}
+  form.cf:not(.show-more) .opt{display:none}
+  form.cf .insp{font-size:13px;gap:10px}form.cf label.fbtn{font-size:13px;padding:8px 14px}form.cf .insp small{font-size:15px}
+  form.cf>.sub,form.rf>.sub{font-size:38px;padding:.2em 1em}
+  /* Reviews: name and rating share a row. */
+  form.rf{grid-template-columns:1fr 92px}form.rf>*{grid-column:1/-1}
+  form.rf>label:nth-of-type(1){grid-column:1}form.rf>label:nth-of-type(2){grid-column:2}
+  form.rf select{padding-right:30px;background-position:right 10px center}
+  form.rf .insp{font-size:13px}form.rf label.fbtn{font-size:13px;padding:8px 14px}
+  .rosebar form{margin:12px auto 18px}.rosebar label{font-size:13px}.rosebar .ck label{font-size:16px}
+}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><filter id="rough" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter></svg>
 <!-- Netlify Forms detection (leave these in place) -->
@@ -83,7 +110,7 @@ label.k1{display:flex;align-items:center;gap:10px;font:400 clamp(18px,1.8vw,24px
 <main id="home"><div class="hero"><h1 class="hr1"><span class="t">Whimsy</span><span class="t">&amp;</span></h1><div class="hr2"><span class="t">Wonder</span><a class="shopnow rg" onclick="show('home','shop')">Shop Now</a></div></div>
 <section class="sec" id="shop"><div class="wrap"><div class="hd"><h2>The Shop</h2><div class="tabs" id="tabs"></div></div><div class="grid" id="grid"></div></div></section>
 <section class="wine sec ctr"><div class="wrap"><p class="ask">Can’t find exactly what you want?</p><h2 class="big">Order a Custom&nbsp;!</h2><a class="btn wh rg" onclick="show('customs')">Start your custom</a></div></section></main>
-<main id="cust" class="wine" hidden><div class="wrap sec ctr"><p class="ask">Can’t find exactly what you want?</p><h2 class="big">Order a Custom&nbsp;!</h2><p style="max-width:640px;margin:0 auto;font-size:23px">Cosplay, jewellery, upcycled finds, gift sets, esoteric pieces, home décor… if it’s creative or crafty, there’s a good chance we can make it. Tell us what you’re dreaming of, however wild.</p><div class="chips" id="cchips"></div><div class="panel rg" id="fc"></div><p class="ask" style="font-size:clamp(22px,2.4vw,32px);margin-top:26px">Not sure if it’s possible? Ask anyway. We love a challenge.</p></div></main>
+<main id="cust" class="wine" hidden><div class="wrap sec ctr"><p class="ask">Can’t find exactly what you want?</p><h2 class="big">Order a Custom&nbsp;!</h2><div class="chips" id="cchips"></div><div class="panel rg" id="fc"></div><p class="ask" style="font-size:clamp(22px,2.4vw,32px);margin-top:26px">Not sure if it’s possible? Ask anyway. We love a challenge.</p></div></main>
 <main id="comm" class="wine" hidden><div class="wrap sec ctr"><h2 class="big">Commissions</h2><div class="svc" id="svc" style="text-align:left"></div><div class="panel rg" id="fk"></div></div></main>
 <main id="reviews" hidden><section class="sec"><div class="wrap"><div class="hd"><h2>Reviews</h2><span id="rsum" style="font-size:clamp(22px,2.9vw,40px)"></span></div><div id="rlk" style="margin-bottom:24px"></div><div class="rg2" id="rl"></div></div></section>
 <section class="wine sec"><div class="wrap ctr"><h2 class="big">Leave a review</h2><form class="rf panel rg" id="rf"><label>Your name<input name="name" required></label><label>Rating<select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label><label>What did you buy? <small>(optional)</small><input name="item"></label><label>Your review<textarea name="message" rows="4" required></textarea></label><div class="insp"><span>Photos</span><label class="fbtn rg">Add up to 5 pictures<input type="file" name="pics" accept="image/*" multiple id="rfi"></label></div><div id="rpv" style="display:flex;gap:8px;flex-wrap:wrap"></div><button class="sub rg" type="submit">Send Review</button><div class="note">Reviews appear on the site once we’ve approved them.</div><div class="msg" id="rmsg"></div></form></div></section></main>
@@ -171,10 +198,10 @@ async function post(f,name,fd){fd=fd||new FormData(f);fd.set("form-name",name);c
 function pvw(fi,box){box.innerHTML="";[...fi.files].slice(0,5).forEach(x=>{const i=new Image();i.src=URL.createObjectURL(x);i.style.cssText="width:64px;height:80px;object-fit:cover";box.appendChild(i)})}
 const FAIL="Sorry, that didn’t send. Please email "+CONTACT_EMAIL+" instead.",BIG="Please choose up to 5 pictures, 8MB in total.";
 function mk(k){const T=k=="c"?CT:KT,box=$(k=="c"?"fc":"fk");
-box.innerHTML=`<form class="cf"><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Phone / WhatsApp<div class="tel"><span>+27</span><input name="phone" inputmode="tel"></div></label><label>Type of request<select name="type">${Object.keys(T).map(x=>`<option>${x}</option>`).join("")}</select></label><div class="dyn"></div><label>Describe what you want<textarea name="message" rows="5" required></textarea></label><label>Budget in Rand <small>(optional)</small><input name="budget" inputmode="numeric"></label><label>Date needed by <small>(optional)</small><input type="date" name="needed_by"></label><label>Inspiration links <small>(optional)</small><input name="links" placeholder="Pinterest, Instagram, anything"></label><div class="insp"><span>Inspo</span><label class="fbtn rg">Add files or images<input type="file" name="pics" accept="image/*" multiple></label><small style="font:400 17px var(--serif);text-transform:none">up to 5</small></div><div class="pv" style="display:flex;gap:8px;flex-wrap:wrap"></div><button class="sub rg" type="submit">Submit Request</button><div class="msg"></div></form>`;
+box.innerHTML=`<form class="cf"><label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Phone / WhatsApp<div class="tel"><span>+27</span><input name="phone" inputmode="tel"></div></label><label>Type of request<select name="type">${Object.keys(T).map(x=>`<option>${x}</option>`).join("")}</select></label><div class="dyn"></div><label>Describe what you want<textarea name="message" rows="5" required></textarea></label><button type="button" class="more" aria-expanded="false">+ Add budget, deadline &amp; inspiration</button><label class="opt half">Budget in Rand <small>(optional)</small><input name="budget" inputmode="numeric"></label><label class="opt half">Date needed by <small>(optional)</small><input type="date" name="needed_by"></label><label class="opt">Inspiration links <small>(optional)</small><input name="links" placeholder="Pinterest, Instagram, anything"></label><div class="insp opt"><span>Inspo</span><label class="fbtn rg">Add files or images<input type="file" name="pics" accept="image/*" multiple></label><small style="font:400 17px var(--serif);text-transform:none">up to 5</small></div><div class="pv" style="display:flex;gap:8px;flex-wrap:wrap"></div><button class="sub rg" type="submit">Submit Request</button><div class="msg"></div></form>`;
 const f=box.firstChild,sel=f.type,dyn=f.querySelector(".dyn"),fi=f.querySelector("[type=file]"),msg=f.querySelector(".msg");
 const fill=()=>{dyn.innerHTML=(T[sel.value]||[]).map(([l,t,ph])=>t=="check"?`<label class="k1"><input type="checkbox" data-l="${esc(l)}" required> ${esc(l)}</label>`:`<label>${esc(l)}<input type="${t||"text"}" data-l="${esc(l)}" placeholder="${esc(ph||"")}"></label>`).join("")};
-sel.onchange=fill;fill();fi.onchange=()=>pvw(fi,f.querySelector(".pv"));
+const more=f.querySelector(".more");more.onclick=()=>{const o=f.classList.toggle("show-more");more.setAttribute("aria-expanded",o);more.innerHTML=o?"− Hide extra details":"+ Add budget, deadline &amp; inspiration"};sel.onchange=fill;fill();fi.onchange=()=>pvw(fi,f.querySelector(".pv"));
 f.onsubmit=async e=>{e.preventDefault();if(!okf(fi))return msg.textContent=BIG;const fd=new FormData(f),ph=f.phone.value.trim();fd.set("phone",ph?"+27 "+ph.replace(/^0/,""):"");fd.set("details",[...dyn.querySelectorAll("[data-l]")].map(i=>i.dataset.l+": "+(i.type=="checkbox"?(i.checked?"Yes":"No"):i.value)).filter(x=>!x.endsWith(": ")).join("\n"));
 try{await post(f,k=="c"?"custom":"commission",fd);f.reset();fill();f.querySelector(".pv").innerHTML="";msg.textContent="Thank you! We’ve got your request and will reply soon."}catch(x){msg.textContent=FAIL}}}
 function pick(k,t){const s=document.querySelector("#"+(k=="c"?"fc":"fk")+" select");s.value=t;s.onchange();$(k=="c"?"fc":"fk").scrollIntoView({behavior:"smooth"})}
