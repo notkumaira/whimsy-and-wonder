@@ -1,6 +1,6 @@
 import type { Config } from "@netlify/functions";
 import { getUser } from "@netlify/identity";
-import { desc, ilike } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import { db } from "../../db/index.js";
 import { orders } from "../../db/schema.js";
 
@@ -16,7 +16,7 @@ export default async (req: Request) => {
     ref: orders.ref, name: orders.name, email: orders.email, items: orders.items,
     subtotal: orders.subtotal, shipping: orders.shipping, total: orders.total,
     status: orders.status, shipment: orders.shipment, createdAt: orders.createdAt,
-  }).from(orders).where(ilike(orders.email, user.email)).orderBy(desc(orders.createdAt)).limit(100);
+  }).from(orders).where(sql`lower(${orders.email}) = ${user.email.trim().toLowerCase()}`).orderBy(desc(orders.createdAt)).limit(100);
   return Response.json({ orders: rows }, { headers: { "cache-control": "no-store, private" } });
 };
 export const config: Config = { path: "/api/customer/orders" };
