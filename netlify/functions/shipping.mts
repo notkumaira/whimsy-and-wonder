@@ -12,4 +12,4 @@ export default async (req: Request) => {
   }
 };
 
-export const config: Config = { path: "/api/shipping/rates", method: "POST" };
+export const config: Config = { path: "/api/shipping/rates", method: "POST", rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ["ip", "domain"] } };
